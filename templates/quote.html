@@ -12,6 +12,12 @@
 {% for line in q.quoteline_set.all %}<tr><td>{{ line.description }}</td><td>{{ line.quantity }}</td><td>₹{{ line.rate }}</td><td>₹{{ line.amount }}</td></tr>{% endfor %}</table></div>
 <div class="line"><h2>Total ₹{{ q.total }}</h2><b>{% if expired %}Expired{% else %}{{ q.status }}{% endif %}</b></div>
 <h3>Terms</h3><p>{{ q.terms|linebreaksbr }}</p>
+{% if q.invoice %}<a class="primary controls" href="/invoices/{{ q.invoice.pk }}/">View invoice</a>
+{% elif not customer and q.status == 'Accepted' %}
+<form class="controls" method="post" action="/quotes/{{ q.pk }}/issue/">{% csrf_token %}
+{% if invalid_due %}<p class="due">Choose today or a future date.</p>{% endif %}
+<label class="field">Payment due<input type="date" name="due" required></label>
+<button class="primary">Issue invoice</button></form>{% endif %}
 {% if customer and not expired and q.status == 'Pending' %}
 <form class="line controls" method="post" onsubmit="return confirm('Confirm your decision? It cannot be changed here.')">{% csrf_token %}
 <button class="primary" name="decision" value="Accepted">Accept quotation</button>

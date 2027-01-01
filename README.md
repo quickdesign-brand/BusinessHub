@@ -47,3 +47,9 @@ After installing requirements, run python setup_vision.py before starting Django
 Studio uploads append up to 25 photos per batch. Use /library/ to correct suggested rooms, remove selected photos and create or revoke links. Room links update automatically. Revocation disables the collection page only. Individual portfolio photos remain public.
 
 At /discover/ reference images are processed on the app server without adding them to the database. Results combine SqueezeNet output similarity, spatial colour patterns and optional style preferences. The preference checkbox sends up to 100 saved studio IDs to this server. Room suggestions use nearest neighbours from 13 demonstration images and are experimental. Search scans the portfolio and returns up to 36 results. Run python browser_checks/phase6.py with Chrome, Playwright and the model installed.
+
+## Phase 7
+
+Run python manage.py migrate and restart Django. In Team, the studio owner grants or updates access by exact registered username. Managers control tasks for their studio. Members see only their assignments. Removing access unassigns their existing tasks. Group tasks by project and milestone name. Task completion is independent of customer-visible project progress.
+
+From an accepted quotation, the owner can issue one printable invoice with a due date. The customer can open it in the conversation. Record offline receipts using unique customer-visible references. Business shows recorded collections, outstanding and overdue amounts, the share collected and late tasks. No money is transferred. Invoices are basic commercial records without tax calculation, refunds or correction workflows. Test the end-to-end flow with python browser_checks/phase7.py.

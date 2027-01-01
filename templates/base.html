@@ -11,7 +11,7 @@
 <a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#6043de" stroke-width="4" stroke-linejoin="round"><path d="M3 31V12L18 4l15 8v19H3Zm8 0V16l7-4 7 4v15M18 13v18"/></svg>Business Hub</a>
 <nav>
 <a href="/#designers">Designers</a><a href="/#ideas">Inspiration</a><a href="/#saved">Saved <span id="count"></span></a>
-{% if user.is_authenticated %}{% if user.studio %}<a href="/business/">Business</a>{% endif %}<a href="/inbox/">Enquiries <span id="unread" role="status"></span></a>{% endif %}
+{% if user.is_authenticated %}<a href="/work/">Team</a>{% if user.studio %}<a href="/business/">Business</a>{% endif %}<a href="/inbox/">Enquiries <span id="unread" role="status"></span></a>{% endif %}
 </nav>
 <div class="account">
 {% if user.is_authenticated %}<form method="post" action="/logout/">{% csrf_token %}<button>Sign out</button></form>

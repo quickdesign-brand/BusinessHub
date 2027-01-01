@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread">
+<div class="label">Project delivery</div>
+<h2>Team workspace</h2>
+<div class="metrics"><div>Visible tasks<h3>{{ rows|length }}</h3></div>
+<div>Completed<h3>{{ finished }}</h3></div><div>Overdue<h3>{{ overdue }}</h3></div></div>
+<div class="columns">
+<section class="box"><h3>Milestones & tasks</h3>
+{% for row in rows %}
+{% ifchanged row.project_id row.milestone %}<div class="bubble"><small>{{ row.project.studio.name }} · Project #{{ row.project_id }}</small><h3>{{ row.milestone }}</h3></div>{% endifchanged %}
+<form method="post" class="line leadrow">{% csrf_token %}
+<input type="hidden" name="task_id" value="{{ row.pk }}">
+<div><b>{{ row.task }}</b><p>{{ row.assignee|default:"Unassigned" }} ·
+<span {% if row.due < today and not row.done %}class="due"{% endif %}>{{ row.due }}</span></p></div>
+{% if row.done %}<button name="action" value="reopen">✓ Done · Reopen</button>
+{% else %}<button class="secondary" name="action" value="done">Mark done</button>{% endif %}</form>
+{% empty %}<p>Nothing assigned yet. Tasks will appear here when a studio assigns work to your username.</p>{% endfor %}
+</section>
+<div>
+{% if form %}<section class="box">
+<h3>Create task</h3>
+{% for s in studios %}<a class="secondary" href="?studio={{ s.pk }}">{{ s.name }}</a> {% endfor %}
+<p>Assign work for {{ studio.name }}. Use the same milestone name to group tasks.</p>
+<form method="post">{% csrf_token %}<div class="field">{{ form.as_p }}</div>
+<button class="primary" name="action" value="task">Add task</button></form></section>{% endif %}
+{% if owner %}<section class="box"><h3>{{ owner.name }} · Team</h3>
+<p>Members see their own assignments. Managers can create and update all studio tasks. Only you control billing and team access.</p>
+{% for member in owner.membership_set.all %}
+<form class="line leadrow" method="post">{% csrf_token %}
+<span>{{ member }} · {{ member.role }}</span><input type="hidden" name="member" value="{{ member.pk }}">
+<button class="due" name="action" value="remove">Remove</button></form>{% endfor %}
+<p>Enter an existing account username to grant or update access immediately.</p>
+<form method="post">{% csrf_token %}<div class="field">{{ team.as_p }}</div>
+<button class="primary" name="action" value="member">Save team role</button></form>
+</section>{% endif %}</div></div></main>
+{% endblock %}

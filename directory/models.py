@@ -102,3 +102,57 @@ class Collection(models.Model):
     title = models.CharField(max_length=90)
     photos = models.ManyToManyField(Photo)
     room = models.CharField(max_length=40, blank=True)
+
+
+class Membership(models.Model):
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    role = models.CharField(max_length=12, choices=[('Manager','Manager'),('Member','Member')])
+
+    class Meta:
+        unique_together = [('studio','user')]
+
+    def __str__(self):
+        return self.user.username
+
+
+class WorkItem(models.Model):
+    project = models.ForeignKey(Enquiry, on_delete=models.CASCADE)
+    milestone = models.CharField(max_length=100)
+    task = models.CharField(max_length=160)
+    due = models.DateField()
+    assignee = models.ForeignKey(Membership, null=True, blank=True, on_delete=models.SET_NULL)
+    done = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['milestone','due','pk']
+
+
+class Invoice(models.Model):
+    quote = models.OneToOneField(Quotation, on_delete=models.PROTECT)
+    issued = models.DateField(auto_now_add=True)
+    due = models.DateField()
+    issuer = models.CharField(max_length=48)
+    recipient = models.CharField(max_length=254)
+    total_paise = models.PositiveBigIntegerField()
+    paid_paise = models.PositiveBigIntegerField(default=0)
+
+    @property
+    def paid(self):
+        from decimal import Decimal
+        return Decimal(self.paid_paise)/100
+
+    @property
+    def balance(self):
+        from decimal import Decimal
+        return Decimal(self.total_paise-self.paid_paise)/100
+
+
+class Receipt(models.Model):
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT)
+    amount = models.DecimalField(max_digits=16, decimal_places=2)
+    reference = models.CharField(max_length=80)
+    recorded = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [('invoice','reference')]

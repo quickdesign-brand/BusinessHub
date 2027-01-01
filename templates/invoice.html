@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread invoice">
+<div class="line controls"><a href="/quotes/{{ bill.quote_id }}/">← Quotation #{{ bill.quote_id }}</a>
+<button class="secondary" onclick="window.print()">Print / Save PDF</button></div>
+<section class="box">
+<div class="label">{{ bill.issuer }}</div><h2>Invoice BH-{{ bill.pk }}</h2>
+<p>Bill to {{ bill.recipient }}</p>
+<p>Issued {{ bill.issued }} · Due {{ bill.due }}</p>
+<div style="overflow:auto"><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>
+{% for line in bill.quote.quoteline_set.all %}<tr><td>{{ line.description }}</td><td>{{ line.quantity }}</td><td>₹{{ line.rate }}</td><td>₹{{ line.amount }}</td></tr>{% endfor %}</table></div>
+<p>Invoice total ₹{{ bill.quote.total }} · Received ₹{{ bill.paid|floatformat:2 }}</p>
+<div class="line"><h2>Balance ₹{{ bill.balance|floatformat:2 }}</h2>
+{% if not bill.balance %}<b>Paid</b>{% elif bill.due < today %}<b class="due">Overdue</b>{% elif bill.paid %}<b>Partially paid</b>{% else %}<b>Unpaid</b>{% endif %}</div>
+<p>{{ bill.quote.terms|linebreaksbr }}</p>
+<h3>Payment history</h3>
+{% for entry in bill.receipt_set.all %}<p>{{ entry.recorded|date }} · {{ entry.reference }} · ₹{{ entry.amount }}</p>
+{% empty %}<p>No payments recorded.</p>{% endfor %}
+</section>
+{% if owner and bill.balance %}<section class="box controls">
+<h3>Record payment</h3><p>Record money already received. Use a unique reference visible to the customer. Do not enter bank or card details.</p>
+<form method="post" onsubmit="return confirm('Record this payment on the customer invoice?')">{% csrf_token %}
+<div class="field">{{ form.as_p }}</div><button class="primary">Record payment</button></form></section>
+{% endif %}</main>
+{% endblock %}

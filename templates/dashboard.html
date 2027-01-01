@@ -11,6 +11,16 @@
 <div><small>Accepted quotes</small><h3>₹{{ value|floatformat:2 }}</h3></div>
 </div>
 <p>Conversion counts active and completed projects across all enquiries. Accepted totals exclude payment tracking.</p>
+<section class="box">
+<div class="line"><h3>Collections & delivery</h3><a href="/work/">Team & tasks ↗</a></div>
+<div class="metrics">
+<div>Collected<h3>₹{{ stats.collected|floatformat:2 }}</h3></div>
+<div>Outstanding<h3>₹{{ stats.outstanding|floatformat:2 }}</h3></div>
+<div>Overdue balance<h3>₹{{ stats.overdue|floatformat:2 }}</h3></div>
+<div>Collected / billed<h3>{{ stats.rate }}%</h3></div>
+<div>Late tasks<h3>{{ stats.late }}</h3></div></div>
+{% for bill in stats.bills %}<a class="line leadrow" href="/invoices/{{ bill.pk }}/">Invoice #{{ bill.pk }} · {{ bill.recipient }} <span>Due {{ bill.due }} · ₹{{ bill.balance|floatformat:2 }} remaining</span></a>
+{% empty %}<p>Issue an invoice from an accepted quotation to track payments.</p>{% endfor %}</section>
 <section class="box"><h3>Lead pipeline</h3>
 <form class="line field pipeline">
 <input name="q" type="search" placeholder="Search customers or briefs" aria-label="Search leads" value="{{ query }}">

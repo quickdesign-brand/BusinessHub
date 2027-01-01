@@ -56,6 +56,7 @@ Lines = forms.formset_factory(Line, extra=2, min_num=1, validate_min=True,
 
 @login_required
 def dashboard(request):
+    from .operations import insights
     studio = get_object_or_404(Studio,owner=request.user)
     items = Enquiry.objects.filter(studio=studio).select_related('customer')
     today = timezone.localdate()
@@ -69,7 +70,7 @@ def dashboard(request):
     query = request.GET.get('q','').strip()
     if query:
         rows = rows.filter(Q(customer__username__icontains=query)|Q(message__icontains=query))
-    return render(request,'dashboard.html',dict(title='Business dashboard',studio=studio,
+    return render(request,'dashboard.html',dict(title='Business dashboard',stats=insights(studio),studio=studio,
         today=today, due=due.count(), active=active, total=total, value=value or 0,
         conversion=round(100*won/total) if total else 0, stages=Enquiry.stages, stage=stage,
         query=query, rows=rows.order_by('-created')))

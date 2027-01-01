@@ -1,8 +1,11 @@
 from django.urls import path
 from django.contrib.auth.views import LoginView, LogoutView
-from directory import library, business, views, conversations, updates
+from directory import operations, library, business, views, conversations, updates
 
 urlpatterns = [
+    path('work/', operations.work, name='work'),
+    path('quotes/<int:pk>/issue/', operations.issue, name='issue'),
+    path('invoices/<int:pk>/', operations.invoice, name='invoice'),
     path('library/', library.library, name='library'),
     path('collections/<uuid:key>/', library.collection, name='collection'),
     path('discover/', library.discover, name='discover'),
