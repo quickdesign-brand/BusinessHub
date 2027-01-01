@@ -57,3 +57,7 @@ From an accepted quotation, the owner can issue one printable invoice with a due
 ## Phase 8
 
 See [operations and staging setup](DEPLOYMENT.md) for administrator creation, permissions and cloud requirements. Open /support/ for private cases. Run python browser_checks/phase8.py to test a verification request in an isolated database.
+
+## Phase 9
+
+See [staging instructions](STAGING.md). Open /plans/ for test subscriptions, /reports/ for premium analytics and /alerts/ to manage email preferences.

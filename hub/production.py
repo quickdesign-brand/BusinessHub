@@ -24,3 +24,14 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_HTTPONLY = True
 if os.getenv('TRUST_HTTPS_PROXY') == '1':
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO','https')
+
+PUBLIC_ORIGIN = 'https://' + ALLOWED_HOSTS[0]
+if os.getenv('ENABLE_SMTP') == '1':
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ['SMTP_HOST']
+    EMAIL_PORT = int(os.getenv('SMTP_PORT','587'))
+    EMAIL_HOST_USER = os.environ['SMTP_USER']
+    EMAIL_HOST_PASSWORD = os.environ['SMTP_PASSWORD']
+    EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 8
+    DEFAULT_FROM_EMAIL = os.environ['SMTP_FROM']

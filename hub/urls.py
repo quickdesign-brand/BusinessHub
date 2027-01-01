@@ -1,10 +1,17 @@
 from django.urls import path
 from django.contrib import admin
-from directory import support
+from directory import support, plans, alerts
 from django.contrib.auth.views import LoginView, LogoutView
 from directory import operations, library, business, views, conversations, updates
 
 urlpatterns = [
+    path('plans/', plans.plans, name='plans'),
+    path('plans/checkout/', plans.checkout),
+    path('plans/confirm/<int:pk>/', plans.confirm),
+    path('plans/webhook/', plans.webhook),
+    path('reports/', plans.reports),
+    path('alerts/', alerts.preferences, name='alerts'),
+    path('alerts/confirm/<str:token>/', alerts.confirm),
     path('admin/',admin.site.urls),
     path('support/',support.cases,name='support'),
     path('work/', operations.work, name='work'),

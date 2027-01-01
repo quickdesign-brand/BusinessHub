@@ -180,3 +180,21 @@ class Case(models.Model):
 
     class Meta:
         permissions = [('verify_business','Can approve or revoke business name checks')]
+
+
+class PlanOrder(models.Model):
+    studio = models.ForeignKey(Studio, on_delete=models.PROTECT)
+    order_id = models.CharField(max_length=100, unique=True)
+    plan = models.CharField(max_length=20)
+    paise = models.PositiveIntegerField()
+    payment_id = models.CharField(max_length=100, null=True, unique=True)
+    created = models.DateTimeField(auto_now_add=True)
+    activated = models.DateTimeField(null=True)
+    expires = models.DateTimeField(null=True)
+
+
+class AlertPreference(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    email = models.EmailField()
+    confirmed = models.BooleanField(default=False)
+    requested = models.DateTimeField(auto_now=True)

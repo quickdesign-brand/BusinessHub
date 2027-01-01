@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap panel"><h2>{{ order.plan }} · Test mode</h2><p>Use Razorpay test details only. No real payment will be taken.</p>
+<form method="post" id="verification" action="/plans/confirm/{{ order.pk }}/">{% csrf_token %}
+<input type="hidden" name="payment"><input type="hidden" name="signature"></form>
+<button class="primary" id="pay">Open test checkout</button> <a href="/plans/">Cancel</a>
+{{ options|json_script:"settings" }}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.querySelector('#pay').onclick=()=>{
+ const options=JSON.parse(document.querySelector('#settings').textContent)
+ options.handler=data=>{
+  const form=document.querySelector('#verification')
+  form.payment.value=data.razorpay_payment_id
+  form.signature.value=data.razorpay_signature
+  form.submit()
+ }
+ new Razorpay(options).open()
+}
+</script></main>{% endblock %}

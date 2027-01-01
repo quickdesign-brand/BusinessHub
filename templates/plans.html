@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread">
+<div class="label">Staging · test payments only</div><h2>Studio plans</h2>
+<p>30 days of access. No automatic renewal. All prices are illustrative.</p>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% if active %}<p>{{ active.plan }} active until {{ active.expires }} IST</p>
+<a class="primary" href="/reports/">Collection trends ↗</a>
+{% elif not studio %}<a class="primary" href="/studio/">Create a studio</a>
+{% elif not enabled %}<p class="secondary">Test checkout needs Razorpay sandbox credentials.</p>{% endif %}
+<div class="grid">
+<section class="box"><h3>Free</h3><h2>₹0</h2><p>Portfolio, discovery, team workspace, invoicing and standard dashboard.</p></section>
+<section class="box"><h3>Pro</h3><h2>₹499</h2><p>Everything in Free plus monthly collection trends and receipt counts.</p>
+{% if enabled and studio and not active %}<form method="post" action="/plans/checkout/">{% csrf_token %}<button class="primary" name="plan" value="Pro">Test Pro</button></form>{% endif %}</section>
+<section class="box"><h3>Business</h3><h2>₹1,499</h2><p>Everything in Pro plus monthly CSV exports for accounting.</p>
+{% if enabled and studio and not active %}<form method="post" action="/plans/checkout/">{% csrf_token %}<button class="primary" name="plan" value="Business">Test Business</button></form>{% endif %}</section>
+</div>
+{% for order in orders %}<p>{{ order.created }} · {{ order.plan }} · {% if order.activated %}Captured{% else %}Unconfirmed{% endif %}</p>{% endfor %}
+</main>{% endblock %}

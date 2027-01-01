@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block body %}<main class="wrap panel"><h2>{{ title }}</h2>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<p>Get email for incoming enquiries, replies and consultation requests. Messages contain no private project details.</p>
+<form method="post">{% csrf_token %}
+{% if confirm %}<button class="primary">Confirm {{ pref.email }}</button>
+{% else %}
+{% if pref %}<p>{{ pref.email }} · {% if pref.confirmed %}Enabled{% else %}Awaiting confirmation{% endif %}</p>
+<button class="secondary" name="disable" formnovalidate>Disable alerts</button>{% endif %}
+<div class="field">{{ form.as_p }}</div>
+<button class="primary">Request confirmation</button>{% endif %}
+</form></main>{% endblock %}

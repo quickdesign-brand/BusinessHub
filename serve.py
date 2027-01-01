@@ -2,7 +2,10 @@
 import ipaddress
 import os
 
-os.environ['DJANGO_SETTINGS_MODULE'] = 'hub.production'
+target = os.environ.get('DJANGO_SETTINGS_MODULE','hub.production')
+if target not in ('hub.staging','hub.production'):
+    raise RuntimeError('Choose staging or production settings.')
+os.environ['DJANGO_SETTINGS_MODULE'] = target
 
 from waitress import serve
 from hub.wsgi import application

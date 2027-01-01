@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block body %}<main class="wrap thread"><a href="/plans/">← Plans</a><h2>Monthly collections</h2>
+<p>Recorded receipts grouped by month in India Standard Time. Months with no receipts are omitted.</p>
+{% if plan.plan == 'Business' %}<a class="secondary" href="?format=csv">Download CSV</a>{% endif %}
+<div style="overflow:auto"><table><tr><th>Month</th><th>Receipts</th><th>Amount</th></tr>
+{% for row in rows %}<tr><td>{{ row.month|date:"M Y" }}</td><td>{{ row.payments }}</td><td>₹{{ row.received|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3">No payments recorded yet.</td></tr>{% endfor %}</table></div></main>{% endblock %}
