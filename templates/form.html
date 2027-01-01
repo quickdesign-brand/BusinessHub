@@ -25,7 +25,7 @@
 {% else %}
 {% if designer %}
 <section class="box">
-<div class="label">STUDIO OVERVIEW</div>
+<div class="label"><a href="/business/">OPEN BUSINESS DASHBOARD ↗</a></div>
 <p>{{ pending }} requested · {{ confirmed|length }} confirmed · {{ completed }} completed</p>
 {% for slot in confirmed %}
 <p><a href="/inbox/{{ slot.enquiry_id }}/">{{ slot.start|date:"j M, g:i A" }} IST · {{ slot.customer.username }} ↗</a></p>

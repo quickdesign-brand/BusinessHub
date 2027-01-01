@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread">
+<div class="line"><a href="/business/">← Dashboard</a><a class="secondary" href="/inbox/{{ item.pk }}/">Open conversation ↗</a></div>
+<h2>{{ item.customer.username }} · #{{ item.pk }}</h2><p>{{ item.message }}</p>
+<div class="columns">
+<section class="box"><h3>Lead & project</h3>
+<p>Clear the follow-up date to dismiss the reminder. Active and completed project details are visible to the customer. Notes stay private.</p>
+<form method="post">{% csrf_token %}<div class="field">{{ form.as_p }}</div>
+<button class="primary" name="action" value="edit">Save changes</button></form></section>
+<section class="box"><h3>Quotations</h3>
+{% for q in item.quotation_set.all %}<p><a href="/quotes/{{ q.pk }}/">#{{ q.pk }} · ₹{{ q.total }} · {{ q.status }} ↗</a></p>{% endfor %}
+{% if not accepted %}
+<p>Sending a new quotation replaces any pending offer in this conversation.</p>
+<form method="post">{% csrf_token %}{{ lines.management_form }}{{ lines.non_form_errors }}
+<div class="field">{{ offer.as_p }}</div>
+<div id="lines">{% for line in lines %}<div class="quoteLine">{{ line.as_div }}</div>{% endfor %}</div>
+<template id="extra"><div class="quoteLine">{{ lines.empty_form.as_div }}</div></template>
+<div class="line"><button type="button" id="addLine">+ Add item</button>
+<button class="primary" name="action" value="quote">Send quotation</button></div></form>
+<script>
+document.querySelector('#addLine').onclick=function(){
+ const n=document.querySelector('#id_form-TOTAL_FORMS')
+ if(+n.value>=20)return
+ document.querySelector('#lines').insertAdjacentHTML('beforeend',document.querySelector('#extra').innerHTML.replaceAll('__prefix__',n.value))
+ n.value=Number(n.value)+1
+ this.disabled=+n.value>=20
+}
+</script>
+{% endif %}</section></div></main>
+{% endblock %}

@@ -124,3 +124,16 @@ dialog{padding:16px}
 #unread:not(:empty),[data-alert]:not(:empty){background:var(--violet);color:white;padding:2px 6px;font-size:11px;border-radius:12px}
 #sync{display:block;color:#646375;margin-top:12px}
 @media(max-width:420px){nav{flex-wrap:wrap}}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.metrics>*{padding:18px;border-radius:16px;background:var(--soft);overflow-wrap:anywhere}
+.metrics h3{font-size:24px}
+.pipeline.field{display:flex}
+.pipeline.field>*{flex:1;min-width:130px;margin:0}
+.leadrow{border-top:1px solid var(--line);padding:16px 0}
+.due{color:#a43818}
+.quoteLine{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:20px}
+.quoteLine input{border:1px solid var(--line);width:100%;padding:10px;border-radius:10px}
+.invoice{max-width:880px}
+.invoice td:first-child{white-space:normal;min-width:105px}
+@media(max-width:600px){.quoteLine{grid-template-columns:1fr 1fr}.quoteLine>div:first-child{grid-column:1/-1}}
+@media print{header,.controls{display:none!important}.invoice{width:100%}.invoice td,.invoice th{padding:6px;white-space:normal}}

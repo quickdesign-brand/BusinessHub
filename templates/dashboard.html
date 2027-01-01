@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread">
+<div class="label">{{ studio.name }}</div>
+<div class="line"><h2>Business dashboard</h2><a class="secondary" href="/studio/">Edit portfolio ↗</a></div>
+<div class="metrics">
+<a href="?"><small>All enquiries</small><h3>{{ total }}</h3></a>
+<a href="?stage=due"><small>Follow-ups due</small><h3>{{ due }}</h3></a>
+<a href="?stage=In+progress"><small>Active projects</small><h3>{{ active }}</h3></a>
+<div><small>Conversion</small><h3>{{ conversion }}%</h3></div>
+<div><small>Accepted quotes</small><h3>₹{{ value|floatformat:2 }}</h3></div>
+</div>
+<p>Conversion counts active and completed projects across all enquiries. Accepted totals exclude payment tracking.</p>
+<section class="box"><h3>Lead pipeline</h3>
+<form class="line field pipeline">
+<input name="q" type="search" placeholder="Search customers or briefs" aria-label="Search leads" value="{{ query }}">
+<select name="stage" aria-label="Stage"><option value="">All stages</option>
+<option value="due" {% if stage == 'due' %}selected{% endif %}>Follow-ups due</option>
+{% for key,name in stages %}<option {% if stage == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+<button class="primary">Filter</button></form>
+{% for row in rows %}
+<a class="line leadrow" href="/business/{{ row.pk }}/">
+<div><b>{{ row.customer.username }} · #{{ row.pk }}</b><p>{{ row.message|truncatechars:72 }}</p></div>
+{% if row.follow_up %}<span {% if row.follow_up <= today %}class="due"{% endif %}>Follow up {{ row.follow_up }}</span>{% endif %}
+<span class="secondary">{{ row.stage }} ↗</span></a>
+{% empty %}<p>No matching leads. New customer enquiries appear here automatically.</p>{% endfor %}
+</section></main>
+{% endblock %}

@@ -7,6 +7,12 @@
 {% for message in messages %}<p role="status" class="secondary">{{ message }}</p>{% endfor %}
 <div class="columns">
 <section class="box">
+{% if owner %}<a class="secondary" href="/business/{{ item.pk }}/">Manage lead ↗</a>{% endif %}
+{% if item.stage == 'In progress' or item.stage == 'Completed' %}
+<p>{{ item.stage }} · {{ item.progress }}% · {{ item.milestone }} {% if item.deadline %} · Target {{ item.deadline }}{% endif %}</p>
+<progress max="100" value="{{ item.progress }}"></progress>
+{% endif %}
+{% for q in item.quotation_set.all %}<p><a class="secondary" href="/quotes/{{ q.pk }}/">Quotation #{{ q.pk }} · ₹{{ q.total }} · {{ q.status }}</a></p>{% endfor %}
 <h3>Project brief</h3>
 <p>{{ item.message|linebreaksbr }}</p>
 <small>{{ item.created }} IST · {{ item.email }}</small>

@@ -33,3 +33,9 @@ Run manage.py migrate and restart Django. Map view uses locally bundled Leaflet 
 Signed-in pages check unread conversations every 15 seconds. Open threads check replies every five seconds. Polling pauses in hidden tabs. Existing incoming messages start unread after migration. Opening a thread acknowledges incoming messages up to the displayed reply ID. No external push or email is sent.
 
 Run python manage.py test for backend tests. With Chrome and Playwright installed in the development environment, run python browser_checks/phase4.py from the project root for a two-session browser test using a temporary test database.
+
+## Phase 5
+
+After migrating, sign in with a published studio and open /business/. Each incoming enquiry becomes a lead. Due and overdue follow-ups are shown in the dashboard, with no external delivery. Progress and milestone details appear in the conversation for active and completed projects. Notes stay private.
+
+Issue an itemized INR quotation from the lead. Printing supports saving a PDF through the browser. The customer opens it from their conversation. A new issue replaces any pending quote. Acceptance starts the project and locks further offers on that enquiry. Accepted value is not payment received. Run python browser_checks/phase5.py for the desktop and mobile acceptance flow.
