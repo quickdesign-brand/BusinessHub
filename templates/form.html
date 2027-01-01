@@ -1,0 +1,14 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{{ title }} · Business Hub</title><link rel=stylesheet href="/static/style.css">
+<main class=panel><a href="/">← Business Hub</a><h2>{{ title }}</h2>
+{% if form %}
+<form method=post enctype="multipart/form-data">{% csrf_token %}
+{{ form.as_p }}
+{% if upload %}<p>Public profile @{{ user.username }} · Interior designers only</p>
+<label>Up to six public photos. New uploads replace all existing photos. Only use images you have permission to share.<input type=file name=photos multiple accept="image/png,image/jpeg,image/webp"></label>{% endif %}
+{% if brief %}<p>Your username, reply address and message will be visible to this studio.</p>{% endif %}
+<button>{% if brief %}Send enquiry{% else %}{{ title }}{% endif %}</button></form>
+{% if title == 'Sign in' %}<p>New here? <a href="/register/">Create an account</a></p>{% endif %}
+{% else %}
+<h3>Received</h3>{% for item in received %}<article>{{ item.customer.username }} · {{ item.created }}<p>{{ item.message }}</p><a href="mailto:{{ item.email|urlencode }}">Reply to {{ item.email }}</a></article>{% empty %}<p>No new messages.</p>{% endfor %}
+<h3>Sent</h3>{% for item in sent %}<article>{{ item.studio.name }} · {{ item.created }}<p>{{ item.message }}</p></article>{% empty %}<p>No outgoing enquiries.</p>{% endfor %}
+{% endif %}</main></html>
