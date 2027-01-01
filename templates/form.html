@@ -1,14 +1,32 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{{ title }} · Business Hub</title><link rel=stylesheet href="/static/style.css">
-<main class=panel><a href="/">← Business Hub</a><h2>{{ title }}</h2>
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap workspace">
+<aside><div class="label">BUSINESS HUB</div><h1>{% if upload %}Show your<br><em>best work.</em>{% elif brief %}Describe<br><em>your space.</em>{% elif form %}Your next<br><em>interior.</em>{% else %}Project<br><em>enquiries.</em>{% endif %}</h1></aside>
+<section class="panel">
+<a href="/">← Back to designers</a>
+<h2>{{ title }}</h2>
 {% if form %}
-<form method=post enctype="multipart/form-data">{% csrf_token %}
-{{ form.as_p }}
-{% if upload %}<p>Public profile @{{ user.username }} · Interior designers only</p>
-<label>Up to six public photos. New uploads replace all existing photos. Only use images you have permission to share.<input type=file name=photos multiple accept="image/png,image/jpeg,image/webp"></label>{% endif %}
-{% if brief %}<p>Your username, reply address and message will be visible to this studio.</p>{% endif %}
-<button>{% if brief %}Send enquiry{% else %}{{ title }}{% endif %}</button></form>
-{% if title == 'Sign in' %}<p>New here? <a href="/register/">Create an account</a></p>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if upload %}<p>Public studio · @{{ user.username }}</p>{% endif %}
+{{ form.non_field_errors }}
+{% for field in form %}
+<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}
+{% if field.help_text %}<div class="hint">{{ field.help_text|safe }}</div>{% endif %}</div>
+{% endfor %}
+{% if upload %}
+<label class="upload">Portfolio photos
+<input type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp">
+<span class="hint">Up to six public photos, 5 MB each. New uploads replace all existing photos. Only upload work you have permission to share.</span></label>
+{% endif %}
+{% if brief %}<p>This studio will see your username, message and reply address.</p>{% endif %}
+<button class="primary">{% if brief %}Send enquiry{% else %}{{ title }}{% endif %}</button></form>
+{% if title == 'Sign in' %}<p>New here? <a href="/register/">Create an account</a></p>
+{% elif title == 'Create account' %}<a href="/login/">Already registered? Sign in</a>{% endif %}
 {% else %}
-<h3>Received</h3>{% for item in received %}<article>{{ item.customer.username }} · {{ item.created }}<p>{{ item.message }}</p><a href="mailto:{{ item.email|urlencode }}">Reply to {{ item.email }}</a></article>{% empty %}<p>No new messages.</p>{% endfor %}
-<h3>Sent</h3>{% for item in sent %}<article>{{ item.studio.name }} · {{ item.created }}<p>{{ item.message }}</p></article>{% empty %}<p>No outgoing enquiries.</p>{% endfor %}
-{% endif %}</main></html>
+<h3>Received · {{ received|length }}</h3>
+{% for item in received %}<article><b>{{ item.customer.username }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p><a href="mailto:{{ item.email|urlencode }}">Reply to {{ item.email }}</a></article>{% empty %}<p>Customer requests will appear here.</p>{% endfor %}
+<h3>Sent · {{ sent|length }}</h3>
+{% for item in sent %}<article><b>{{ item.studio.name }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p></article>{% empty %}<p>Contact a designer to start a conversation.</p>{% endfor %}
+{% endif %}
+</section></main>
+{% endblock %}
