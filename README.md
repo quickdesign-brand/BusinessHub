@@ -25,3 +25,11 @@ Use the location menu for optional browser GPS on localhost or HTTPS. Coordinate
 Open Enquiries to reply privately or request a 30-minute consultation in IST within 90 days. Refresh to see new replies. Designers confirm or decline from the thread. Either party can cancel. Confirmed slots are unique per studio and per customer. After the appointment ends the designer can mark it complete. Customers can publish or update one review per studio after that step. Reviews describe consultations and do not verify installation work.
 
 Existing installations should run manage.py migrate and restart the web process.
+
+## Phase 4
+
+Run manage.py migrate and restart Django. Map view uses locally bundled Leaflet 1.9.4 and fetches OpenStreetMap tiles on opening. Markers group results by approximate locality. For production, provision tile capacity appropriate for traffic. No precise customer coordinates are placed on the map.
+
+Signed-in pages check unread conversations every 15 seconds. Open threads check replies every five seconds. Polling pauses in hidden tabs. Existing incoming messages start unread after migration. Opening a thread acknowledges incoming messages up to the displayed reply ID. No external push or email is sent.
+
+Run python manage.py test for backend tests. With Chrome and Playwright installed in the development environment, run python browser_checks/phase4.py from the project root for a two-session browser test using a temporary test database.

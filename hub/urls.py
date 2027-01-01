@@ -1,8 +1,10 @@
 from django.urls import path
 from django.contrib.auth.views import LoginView, LogoutView
-from directory import views, conversations
+from directory import views, conversations, updates
 
 urlpatterns = [
+    path('updates/', updates.updates),
+    path('inbox/<int:pk>/read/', updates.read),
     path('inbox/<int:pk>/', conversations.conversation, name='conversation'),
     path('',views.home),
     path('login/',LoginView.as_view(template_name='form.html',extra_context={'title':'Sign in'}),name='login'),

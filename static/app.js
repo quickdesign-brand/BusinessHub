@@ -51,6 +51,7 @@ function render(){
  const active=term||rating||styleFilter
  summary.innerHTML=active?data.length+' studios '+(term?'matching “'+esc(term)+'” ':'')+' <button onclick="reset()">Clear filters</button>':''
  summary.hidden=!active
+ updateMap(data)
  cards.innerHTML=data.flatMap(d=>(tab===1?d.images:[d.images[0]]).map((src,j)=>card(d,src,j))).join('')||
  (tab===2&&!saved.length?'<div class="empty"><h3>Your shortlist is empty</h3><p>Tap a heart to keep a studio here.</p><a class="primary" href="#designers">Browse studios</a></div>':'<div class="empty"><h3>No matching studios</h3><p>Try a wider radius or another style.</p><button class="primary" onclick="reset()">Reset filters</button></div>')
  compare.innerHTML=selected.length?'<button class="primary" onclick="comparison()">Compare ('+selected.length+')</button><button onclick="selected=[];render()">Clear</button>':''

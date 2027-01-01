@@ -17,12 +17,15 @@
 </section>
 <section id="results"><p id="geoStatus" role="status"></p>
 <div class="line"><h2 id="heading"></h2>
-<div class="tools">
+<div class="tools"><button id="mapToggle" aria-expanded="false" aria-controls="mapPanel">Map view</button>
 <select id="radius" aria-label="Radius"><option value="10">Within 10 km</option><option value="2">Within 2 km</option><option value="5">Within 5 km</option><option value="50">Within 50 km</option></select>
 <select id="sortby" aria-label="Sort results"><option>Nearest first</option><option>Top rated</option><option>Lowest budget</option></select>
 <button onclick="filters()" id="filterBtn">☷ Filters</button></div></div>
 <div id="styles"></div>
 <p id="summary" role="status"></p>
+<section id="mapPanel" hidden>
+<div id="map" aria-label="Hyderabad studio locations"></div>
+<p id="mapNote">Pins mark locality centres. Select a pin to view studios.</p></section>
 <div class="grid" id="cards"></div>
 <div id="compare"></div>
 </section>
@@ -30,5 +33,8 @@
 </main>
 <dialog id="modal"></dialog>
 {{ studios|json_script:"studios" }}
-<script src="/static/app.js?v=4"></script>
+<link rel="stylesheet" href="/static/leaflet/leaflet.css">
+<script src="/static/leaflet/leaflet.js"></script>
+<script src="/static/map.js"></script>
+<script src="/static/app.js?v=5"></script>
 {% endblock %}

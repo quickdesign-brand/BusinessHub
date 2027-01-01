@@ -32,10 +32,10 @@
 {% endfor %}
 </section>
 {% endif %}
-<h3>Received · {{ received|length }}</h3>
-{% for item in received %}<article><a href="/inbox/{{ item.pk }}/">Open conversation · {{ item.replies }} replies ↗</a><br><b>{{ item.customer.username }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p><a href="mailto:{{ item.email|urlencode }}">Reply to {{ item.email }}</a></article>{% empty %}<p>Customer requests will appear here.</p>{% endfor %}
+<a id="latest" hidden>Open an unread conversation ↗</a><h3>Received · {{ received|length }}</h3>
+{% for item in received %}<article><a href="/inbox/{{ item.pk }}/"><span data-alert="{{ item.pk }}"></span> Open conversation · {{ item.replies }} replies ↗</a><br><b>{{ item.customer.username }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p><a href="mailto:{{ item.email|urlencode }}">Reply to {{ item.email }}</a></article>{% empty %}<p>Customer requests will appear here.</p>{% endfor %}
 <h3>Sent · {{ sent|length }}</h3>
-{% for item in sent %}<article><a href="/inbox/{{ item.pk }}/">Open conversation · {{ item.replies }} replies ↗</a><br><b>{{ item.studio.name }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p></article>{% empty %}<p>Contact a designer to start a conversation.</p>{% endfor %}
+{% for item in sent %}<article><a href="/inbox/{{ item.pk }}/"><span data-alert="{{ item.pk }}"></span> Open conversation · {{ item.replies }} replies ↗</a><br><b>{{ item.studio.name }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p></article>{% empty %}<p>Contact a designer to start a conversation.</p>{% endfor %}
 {% endif %}
 </section></main>
 {% endblock %}

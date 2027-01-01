@@ -10,11 +10,11 @@
 <h3>Project brief</h3>
 <p>{{ item.message|linebreaksbr }}</p>
 <small>{{ item.created }} IST · {{ item.email }}</small>
-{% for reply in replies %}
-<div class="bubble {% if reply.author == user %}mine{% endif %}">
+<div id="replies" role="log" data-thread="{{ item.pk }}">{% for reply in replies %}
+<div data-reply="{{ reply.pk }}" class="bubble {% if reply.author == user %}mine{% endif %}">
 <b>{{ reply.author.username }}</b> · <small>{{ reply.created }} IST</small>
 <div>{{ reply.body|linebreaksbr }}</div></div>
-{% endfor %}
+{% endfor %}</div><small id="sync"></small>
 <form method="post">{% csrf_token %}
 <label class="field">Message<textarea name="body" required maxlength="2000" placeholder="Ask about materials, budget or timing"></textarea></label>
 <button class="primary" name="action" value="reply">Send reply</button></form>

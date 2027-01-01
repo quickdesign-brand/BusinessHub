@@ -20,6 +20,7 @@ class Photo(models.Model):
 
 
 class Enquiry(models.Model):
+    seen = models.BooleanField(default=False)
     studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
     customer = models.ForeignKey(User, on_delete=models.CASCADE)
     email = models.EmailField(verbose_name='Reply email')
@@ -27,6 +28,7 @@ class Enquiry(models.Model):
     created = models.DateTimeField(auto_now_add=True)
 
 class Reply(models.Model):
+    seen = models.BooleanField(default=False)
     enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE)
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     body = models.TextField(max_length=2000)
