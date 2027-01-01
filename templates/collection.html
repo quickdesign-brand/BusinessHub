@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread"><div class="label">{{ group.studio.name }}</div><h2>{{ title }}</h2>
+{% if group.studio.owner == user %}
+<p>Anyone with the link can view this selection of public photos. Revoke the link from your library.</p>
+<div class="field"><input readonly value="{{ link }}" aria-label="Collection link" onclick="this.select()"></div>
+<a class="secondary" href="/library/">← Photo library</a>
+{% endif %}
+<a class="primary" href="/#studio-{{ group.studio_id|add:10 }}">View studio ↗</a>
+<div class="grid">{% for p in pictures %}<a class="photo box" href="/photos/{{ p.pk }}/"><img loading="lazy" src="/photos/{{ p.pk }}/" alt="{{ p.room }}">{{ p.room }}</a>{% empty %}<p>No photos currently match this collection.</p>{% endfor %}</div></main>
+{% endblock %}

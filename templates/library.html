@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread">
+<div class="line"><h2>Photo library</h2><a href="/studio/" class="primary">Add photos ↗</a></div>
+<p>Room tags are suggestions. Select photos and apply a correction before sharing.</p>
+{% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
+<section class="box"><h3>Shared collections</h3>
+{% for g in groups %}<form method="post" class="line leadrow" onsubmit="return confirm('Disable this collection link?')">{% csrf_token %}
+<a href="/collections/{{ g.key }}/">{{ g.title }} · {{ g.room|default:'Handpicked' }} ↗</a>
+<input type="hidden" name="collection" value="{{ g.pk }}"><button name="action" value="revoke">Revoke link</button></form>
+{% empty %}<p>Create your first collection below.</p>{% endfor %}</section>
+<form method="post">{% csrf_token %}
+<div class="box"><div class="field pipeline">
+<input name="title" maxlength="90" placeholder="Collection name" aria-label="Collection name">
+<select name="room" aria-label="Room"><option value="">Handpicked photos</option>{% for r in rooms %}<option>{{ r }}</option>{% endfor %}</select>
+<button class="primary" name="action" value="create">Create link</button></div>
+<p>Handpicked uses selected photos. Choosing a room includes all current and future photos tagged with that room.</p>
+<div class="line"><button class="secondary" name="action" value="tag">Apply room to selected</button>
+<button name="action" value="remove" onclick="return confirm('Remove selected photos from your portfolio and all collections?')">Remove selected</button></div></div>
+<div class="grid">{% for p in pictures %}<label class="box"><div class="photo"><img loading="lazy" src="/photos/{{ p.pk }}/" alt="{{ p.room }}"></div>
+<input type="checkbox" name="photos" value="{{ p.pk }}"> {{ p.room }} · #{{ p.pk }}</label>{% endfor %}</div></form></main>
+{% endblock %}

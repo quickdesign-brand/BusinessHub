@@ -1,4 +1,5 @@
 from io import BytesIO
+from .vision import describe
 from django.db.models import Avg, Count
 from PIL import Image, ImageOps
 from django import forms
@@ -37,6 +38,7 @@ def home(request):
              rating=round(s.score,1) if s.score else None, reviews=s.total,
              feedback=[dict(author=r.customer.username, comment=r.comment, stars=r.rating)
                        for r in s.review_set.all()],
+             rooms=' '.join(s.photo_set.values_list('room',flat=True).distinct()),
              images=[f'/photos/{pk}/' for pk in s.photo_set.values_list('pk',flat=True).order_by('pk')])
         for s in Studio.objects.select_related('owner').prefetch_related('review_set__customer')
         .annotate(score=Avg('review__rating'),total=Count('review'))
@@ -72,11 +74,15 @@ def editor(request):
     form = Portfolio(request.POST if request.method=='POST' else None,instance=studio)
     if request.method=='POST' and form.is_valid():
         files = request.FILES.getlist('photos')
-        if len(files)>6 or (not studio and not files):
-            form.add_error(None,'Choose one to six photos.')
+        if len(files)>25 or (not studio and not files):
+            form.add_error(None,'Choose one to 25 photos.')
         else:
             try:
-                images = [compress(f) for f in files]
+                images = []
+                for f in files:
+                    data = compress(f)
+                    room, features = describe(data)
+                    images.append(Photo(jpeg=data,room=room,features=features))
             except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):
                 form.add_error(None,'Choose valid JPEG, PNG or WebP photos up to 5 MB and 24 megapixels each.')
             else:
@@ -84,8 +90,9 @@ def editor(request):
                     form.instance.owner = request.user
                     studio = form.save()
                     if images:
-                        studio.photo_set.all().delete()
-                        Photo.objects.bulk_create([Photo(studio=studio,jpeg=b) for b in images])
+                        for image in images:
+                            image.studio = studio
+                        Photo.objects.bulk_create(images)
                 return redirect('/#studio-'+str(studio.pk+10))
     return render(request,'form.html',dict(form=form,title='Publish interior design portfolio',upload=True))
 

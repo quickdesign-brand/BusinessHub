@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread"><div class="label">VISUAL DISCOVERY</div><h2>Find a similar space</h2>
+<p>Choose a reference photo or tell us your preferences. Your reference is processed on this server and is not added to the portfolio.</p>
+<form method="post" enctype="multipart/form-data" class="box">{% csrf_token %}
+<label class="upload">Reference photo · up to 5 MB<input type="file" name="reference" accept="image/jpeg,image/png,image/webp"></label>
+<div class="field pipeline"><select name="room" aria-label="Room"><option value="">All rooms</option>{% for r in rooms %}<option {% if r == room %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+<select name="style" aria-label="Preferred style"><option value="">Any style</option>{% for s in styles %}<option {% if s == style %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<button class="primary">Find designs</button></div>
+<label><input type="checkbox" id="useSaved" checked> Prefer styles from my saved studios on this device</label>
+<input type="hidden" name="favorites" id="favorites"></form>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<p>{% if visual %}{% if ai %}Visual matches using SqueezeNet and colour layout{% else %}Colour and layout matches{% endif %}{% else %}Published portfolio designs{% endif %} · {{ results|length }} results</p>
+<div class="grid">{% for r in results %}
+<a href="{% if r.studio %}/#studio-{{ r.studio }}{% else %}{{ r.url }}{% endif %}">
+<div class="photo"><img loading="lazy" src="{{ r.url }}" alt="{{ r.room }}"></div><h3>{{ r.name }}</h3>
+<p>{{ r.room }} {% if r.style %}· {{ r.style }}{% endif %}</p></a>
+{% empty %}<p>No published photos match. Try another room or add a reference to search sample interiors.</p>{% endfor %}</div>
+<script>
+const savedIds=JSON.parse(localStorage.saved||'[]')
+const check=document.getElementById('useSaved')
+const field=document.getElementById('favorites')
+check.checked=!!savedIds.length && sessionStorage.preferSaved!=='off'
+check.onchange=()=>{
+ field.value=check.checked?savedIds.slice(0,100).join(','):''
+ sessionStorage.preferSaved=check.checked?'on':'off'
+}
+check.onchange()
+</script></main>
+{% endblock %}

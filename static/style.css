@@ -137,3 +137,4 @@ dialog{padding:16px}
 .invoice td:first-child{white-space:normal;min-width:105px}
 @media(max-width:600px){.quoteLine{grid-template-columns:1fr 1fr}.quoteLine>div:first-child{grid-column:1/-1}}
 @media print{header,.controls{display:none!important}.invoice{width:100%}.invoice td,.invoice th{padding:6px;white-space:normal}}
+.pipeline.field{flex-wrap:wrap;gap:12px;align-items:center}

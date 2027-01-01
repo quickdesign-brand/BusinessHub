@@ -39,3 +39,11 @@ Run python manage.py test for backend tests. With Chrome and Playwright installe
 After migrating, sign in with a published studio and open /business/. Each incoming enquiry becomes a lead. Due and overdue follow-ups are shown in the dashboard, with no external delivery. Progress and milestone details appear in the conversation for active and completed projects. Notes stay private.
 
 Issue an itemized INR quotation from the lead. Printing supports saving a PDF through the browser. The customer opens it from their conversation. A new issue replaces any pending quote. Acceptance starts the project and locks further offers on that enquiry. Accepted value is not payment received. Run python browser_checks/phase5.py for the desktop and mobile acceptance flow.
+
+## Phase 6
+
+After installing requirements, run python setup_vision.py before starting Django. This downloads the checksum-pinned SqueezeNet 1.1 ONNX model from the ONNX Model Zoo. Restart after installation. Without the weights the feature extractor uses a coarse colour grid. Apply migrations with python manage.py migrate.
+
+Studio uploads append up to 25 photos per batch. Use /library/ to correct suggested rooms, remove selected photos and create or revoke links. Room links update automatically. Revocation disables the collection page only. Individual portfolio photos remain public.
+
+At /discover/ reference images are processed on the app server without adding them to the database. Results combine SqueezeNet output similarity, spatial colour patterns and optional style preferences. The preference checkbox sends up to 100 saved studio IDs to this server. Room suggestions use nearest neighbours from 13 demonstration images and are experimental. Search scans the portfolio and returns up to 36 results. Run python browser_checks/phase6.py with Chrome, Playwright and the model installed.

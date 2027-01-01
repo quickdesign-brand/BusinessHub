@@ -7,7 +7,7 @@
 <h2>{{ title }}</h2>
 {% if form %}
 <form method="post" enctype="multipart/form-data">{% csrf_token %}
-{% if upload %}<p>Public studio · @{{ user.username }}</p>{% endif %}
+{% if upload %}{% if user.studio %}<a href="/library/">Manage library & collections ↗</a>{% endif %}<p>Public studio · @{{ user.username }}</p>{% endif %}
 {{ form.non_field_errors }}
 {% for field in form %}
 <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}
@@ -16,7 +16,7 @@
 {% if upload %}
 <label class="upload">Portfolio photos
 <input type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp">
-<span class="hint">Up to six public photos, 5 MB each. New uploads replace all existing photos. Only upload work you have permission to share.</span></label>
+<span class="hint">Add up to 25 public photos per batch, 5 MB each. Existing photos stay in your library. Only upload work you have permission to share.</span></label>
 {% endif %}
 {% if brief %}<p>This studio will see your username, message and reply address.</p>{% endif %}
 <button class="primary">{% if brief %}Send enquiry{% else %}{{ title }}{% endif %}</button></form>

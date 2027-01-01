@@ -15,6 +15,8 @@ class Studio(models.Model):
 
 
 class Photo(models.Model):
+    room = models.CharField(max_length=40, default='Other')
+    features = models.BinaryField(default=bytes)
     studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
     jpeg = models.BinaryField()
 
@@ -92,3 +94,11 @@ class QuoteLine(models.Model):
     @property
     def amount(self):
         return self.quantity * self.rate
+
+class Collection(models.Model):
+    import uuid
+    key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
+    title = models.CharField(max_length=90)
+    photos = models.ManyToManyField(Photo)
+    room = models.CharField(max_length=40, blank=True)
