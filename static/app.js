@@ -73,7 +73,7 @@ function show(title,body){
 }
 function comparison(){
  if(selected.length<2)return show('Select another studio','<p>Tick Compare on two to four studios to see them side by side.</p>')
- const rows=[['Studio',d=>esc(d.name)],['Location',d=>esc(d.area)],['Distance',d=>distance(d).toFixed(1)+' km'],['Style',d=>esc(d.style)],['From',d=>'₹'+esc(d.budget)+' lakh'],['Rating',d=>d.id<10?'Sample · '+stars(d):'No reviews'],['Work',d=>'<button class="secondary" onclick="profile('+d.id+')">Portfolio ↗</button>']]
+ const rows=[['Studio',d=>esc(d.name)],['Location',d=>esc(d.area)],['Distance',d=>distance(d).toFixed(1)+' km'],['Style',d=>esc(d.style)],['From',d=>'₹'+esc(d.budget)+' lakh'],['Rating',d=>d.id<10?'Sample · '+stars(d):stars(d)],['Work',d=>'<button class="secondary" onclick="profile('+d.id+')">Portfolio ↗</button>']]
  show('Compare studios','<div style="overflow:auto"><table>'+rows.map(([name,value])=>'<tr><th>'+name+'</th>'+selected.map(id=>'<td>'+value(get(id))+'</td>').join('')+'</tr>').join('')+'</table></div>')
 }
 function filters(){
@@ -84,7 +84,8 @@ function filters(){
 }
 function profile(id,j=0){
  const d=get(id)
- show(d.name,`<p>${d.handle?'@'+esc(d.handle):'Sample studio'} · ${esc(d.area)} · ${esc(d.style)} · ${stars(d)}</p>
+ show(d.name,`${d.verified?'<p class="secondary">✓ Business name checked by staff</p>':''}
+ ${d.handle?'<a href="/support/?kind=Report&studio='+(d.id-10)+'">Report studio or content</a>':''}<p>${d.handle?'@'+esc(d.handle):'Sample studio'} · ${esc(d.area)} · ${esc(d.style)} · ${stars(d)}</p>
  <img alt="Portfolio image" id="focusImage" src="${d.images[j]}">
  <div class="line"><button aria-label="Previous photo" class="secondary" onclick="profile(${id},${(j+d.images.length-1)%d.images.length})">←</button>
  ${j+1} / ${d.images.length}

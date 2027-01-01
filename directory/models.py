@@ -6,6 +6,8 @@ STYLES = ['Contemporary','Minimalist','Modern','Traditional','Luxury','Scandinav
 
 
 class Studio(models.Model):
+    hidden = models.BooleanField(default=False)
+    verified_name = models.CharField(max_length=48, blank=True)
     owner = models.OneToOneField(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=48)
     area = models.CharField(max_length=40, choices=[(x,x) for x in AREAS])
@@ -63,6 +65,7 @@ class Consultation(models.Model):
 
 
 class Review(models.Model):
+    hidden = models.BooleanField(default=False)
     studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
     customer = models.ForeignKey(User, on_delete=models.CASCADE)
     rating = models.PositiveSmallIntegerField(choices=[(n,str(n)) for n in range(1,6)])
@@ -156,3 +159,24 @@ class Receipt(models.Model):
 
     class Meta:
         unique_together = [('invoice','reference')]
+
+
+class Case(models.Model):
+    kinds = [(x,x) for x in ('Support','Dispute','Report','Verification','Appeal')]
+    states = [(x,x) for x in ('Open','In review','Resolved','Declined')]
+    requester = models.ForeignKey(User, on_delete=models.PROTECT)
+    studio = models.ForeignKey(Studio, null=True, blank=True, on_delete=models.PROTECT)
+    submitted_name = models.CharField(max_length=48, blank=True)
+    kind = models.CharField(max_length=20, choices=kinds)
+    subject = models.CharField(max_length=120)
+    details = models.TextField(max_length=3000)
+    status = models.CharField(max_length=20, choices=states, default='Open')
+    response = models.TextField(max_length=3000, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'#{self.pk} {self.kind}'
+
+    class Meta:
+        permissions = [('verify_business','Can approve or revoke business name checks')]

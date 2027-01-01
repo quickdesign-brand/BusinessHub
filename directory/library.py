@@ -55,7 +55,7 @@ def library(request):
 
 
 def collection(request,key):
-    group = get_object_or_404(Collection,key=key)
+    group = get_object_or_404(Collection,key=key,studio__hidden=False,studio__owner__is_active=True)
     photos = group.studio.photo_set
     photos = photos.filter(room=group.room) if group.room else group.photos.filter(studio=group.studio)
     return render(request,'collection.html',dict(title=group.title,group=group,
@@ -74,13 +74,13 @@ def discover(request):
             target = vector(compress(ref))
         except (ValueError,OSError,SyntaxError,Image.DecompressionBombError):
             error = 'Choose a valid JPG, PNG or WebP up to 5 MB and 24 megapixels.'
-    photos = Photo.objects.select_related('studio').defer('jpeg')
+    photos = Photo.objects.filter(studio__hidden=False,studio__owner__is_active=True).select_related('studio').defer('jpeg')
     if room:
         photos = photos.filter(room=room)
     saved = [int(v) for v in source.get('favorites','').split(',')[:100]
              if v.isdecimal() and len(v)<15]
     preferred = {STYLES[i] for i in saved if i < len(STYLES)}
-    preferred.update(Studio.objects.filter(pk__in=[i-10 for i in saved if i>10]).values_list('style',flat=True))
+    preferred.update(Studio.objects.filter(hidden=False,owner__is_active=True,pk__in=[i-10 for i in saved if i>10]).values_list('style',flat=True))
     ranked = []
     for photo in photos.iterator():
         score = float(features(photo) @ target) if target is not None else 0

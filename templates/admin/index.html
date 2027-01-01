@@ -1,0 +1,18 @@
+{% extends "admin/index.html" %}
+{% load queues %}
+{% block content %}
+{% if perms.directory.view_case or perms.directory.change_case %}
+{% queues as totals %}
+<section style="margin-bottom:24px">
+<h2>Open and in review</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px">
+{% for key,count in totals.items %}
+<div style="border-radius:12px;background:var(--darkened-bg);padding:16px">
+<small>{% if key == 'pending' %}All cases{% else %}{{ key|capfirst }}{% endif %}</small>
+<strong style="display:block;font-size:28px">{{ count }}</strong></div>
+{% endfor %}
+</div><p><a href="{% url 'admin:directory_case_changelist' %}">Review support queue →</a></p>
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}

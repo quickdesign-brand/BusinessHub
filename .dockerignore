@@ -1,0 +1,16 @@
+**
+!requirements*.txt
+!manage.py
+!setup_vision.py
+!hub/
+!hub/**
+!directory/
+!directory/**
+!static/
+!static/**
+!templates/
+!templates/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+!serve.py

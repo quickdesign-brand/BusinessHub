@@ -1,8 +1,12 @@
 from django.urls import path
+from django.contrib import admin
+from directory import support
 from django.contrib.auth.views import LoginView, LogoutView
 from directory import operations, library, business, views, conversations, updates
 
 urlpatterns = [
+    path('admin/',admin.site.urls),
+    path('support/',support.cases,name='support'),
     path('work/', operations.work, name='work'),
     path('quotes/<int:pk>/issue/', operations.issue, name='issue'),
     path('invoices/<int:pk>/', operations.invoice, name='invoice'),

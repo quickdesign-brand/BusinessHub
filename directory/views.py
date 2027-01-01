@@ -1,6 +1,6 @@
 from io import BytesIO
 from .vision import describe
-from django.db.models import Avg, Count
+from django.db.models import Avg, Count, Q
 from PIL import Image, ImageOps
 from django import forms
 from django.contrib.auth import login
@@ -34,14 +34,14 @@ def home(request):
     studios = [
         dict(id=s.pk+10, name=s.name, area=s.area, handle=s.owner.username,
              style=s.style, bio=s.bio, budget=s.budget,
-             own=s.owner_id == request.user.pk,
+             verified=bool(s.verified_name and s.verified_name == s.name), own=s.owner_id == request.user.pk,
              rating=round(s.score,1) if s.score else None, reviews=s.total,
              feedback=[dict(author=r.customer.username, comment=r.comment, stars=r.rating)
-                       for r in s.review_set.all()],
+                       for r in s.review_set.all() if not r.hidden],
              rooms=' '.join(s.photo_set.values_list('room',flat=True).distinct()),
              images=[f'/photos/{pk}/' for pk in s.photo_set.values_list('pk',flat=True).order_by('pk')])
-        for s in Studio.objects.select_related('owner').prefetch_related('review_set__customer')
-        .annotate(score=Avg('review__rating'),total=Count('review'))
+        for s in Studio.objects.filter(hidden=False,owner__is_active=True).select_related('owner').prefetch_related('review_set__customer')
+        .annotate(score=Avg('review__rating',filter=Q(review__hidden=False)),total=Count('review',filter=Q(review__hidden=False)))
     ]
     return render(request, 'home.html', {'studios': studios})
 
@@ -88,7 +88,13 @@ def editor(request):
             else:
                 with transaction.atomic():
                     form.instance.owner = request.user
-                    studio = form.save()
+                    if 'name' in form.changed_data:
+                        form.instance.verified_name = ''
+                    studio = form.save(commit=False)
+                    fields = list(Portfolio.Meta.fields)
+                    if 'name' in form.changed_data:
+                        fields.append('verified_name')
+                    studio.save(update_fields=fields if studio.pk else None)
                     if images:
                         for image in images:
                             image.studio = studio
@@ -98,12 +104,12 @@ def editor(request):
 
 
 def photo(request,pk):
-    return HttpResponse(bytes(get_object_or_404(Photo,pk=pk).jpeg), content_type='image/jpeg')
+    return HttpResponse(bytes(get_object_or_404(Photo,pk=pk,studio__hidden=False,studio__owner__is_active=True).jpeg), content_type='image/jpeg')
 
 
 @login_required
 def enquire(request,pk):
-    studio = get_object_or_404(Studio,pk=pk)
+    studio = get_object_or_404(Studio,pk=pk,hidden=False,owner__is_active=True)
     if studio.owner_id == request.user.id:
         return HttpResponseForbidden('This is your studio.')
     form = Brief(request.POST if request.method=='POST' else None)

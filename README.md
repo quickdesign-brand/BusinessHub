@@ -53,3 +53,7 @@ At /discover/ reference images are processed on the app server without adding th
 Run python manage.py migrate and restart Django. In Team, the studio owner grants or updates access by exact registered username. Managers control tasks for their studio. Members see only their assignments. Removing access unassigns their existing tasks. Group tasks by project and milestone name. Task completion is independent of customer-visible project progress.
 
 From an accepted quotation, the owner can issue one printable invoice with a due date. The customer can open it in the conversation. Record offline receipts using unique customer-visible references. Business shows recorded collections, outstanding and overdue amounts, the share collected and late tasks. No money is transferred. Invoices are basic commercial records without tax calculation, refunds or correction workflows. Test the end-to-end flow with python browser_checks/phase7.py.
+
+## Phase 8
+
+See [operations and staging setup](DEPLOYMENT.md) for administrator creation, permissions and cloud requirements. Open /support/ for private cases. Run python browser_checks/phase8.py to test a verification request in an isolated database.

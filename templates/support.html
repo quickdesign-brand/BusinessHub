@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread">
+<div class="label">Support & trust</div><h2>Help centre</h2>
+<div class="columns">
+<section class="box"><h3>Open a case</h3>
+<p>For a report or dispute, include the profile, content link or reference number. To appeal, mention your previous case number.</p>
+<p>For verification, provide public business evidence linking your studio name to your account. Staff review names manually. Never include passwords, identity documents or payment credentials.</p>
+<form method="post">{% csrf_token %}<div class="field">{{ form.as_p }}</div>
+<button class="primary">Submit case</button></form>
+</section>
+<section class="box" id="history"><h3>My cases</h3>
+<p>Only you and authorised staff can view these cases.</p>
+{% for case in cases %}<article class="bubble"><small>#{{ case.pk }} · {{ case.kind }} · {{ case.updated|date }}</small>
+<h3>{{ case.subject }}</h3><b>{{ case.status }}</b>
+<p>{{ case.details|linebreaksbr }}</p>
+{% if case.response %}<b>Staff response</b><p>{{ case.response|linebreaksbr }}</p>{% endif %}
+</article>{% empty %}<p>Replies will appear here after you submit a case.</p>{% endfor %}</section>
+</div></main>
+{% endblock %}
