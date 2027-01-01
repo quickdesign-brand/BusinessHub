@@ -25,3 +25,37 @@ class Enquiry(models.Model):
     email = models.EmailField(verbose_name='Reply email')
     message = models.TextField(max_length=2000)
     created = models.DateTimeField(auto_now_add=True)
+
+class Reply(models.Model):
+    enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE)
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    body = models.TextField(max_length=2000)
+    created = models.DateTimeField(auto_now_add=True)
+
+
+class Consultation(models.Model):
+    enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
+    customer = models.ForeignKey(User, on_delete=models.CASCADE)
+    start = models.DateTimeField()
+    status = models.CharField(max_length=12, default='requested')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=[party, 'start'], condition=models.Q(status='confirmed'),
+                                    name='confirmed_slot_' + party)
+            for party in ('studio','customer')
+        ] + [
+            models.UniqueConstraint(fields=['enquiry'], condition=models.Q(status__in=['requested','confirmed']),
+                                    name='one_active_consultation')
+        ]
+
+
+class Review(models.Model):
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
+    customer = models.ForeignKey(User, on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField(choices=[(n,str(n)) for n in range(1,6)])
+    comment = models.TextField(max_length=800)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['studio','customer'], name='one_review_per_studio_customer')]

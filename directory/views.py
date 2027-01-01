@@ -1,4 +1,5 @@
 from io import BytesIO
+from django.db.models import Avg, Count
 from PIL import Image, ImageOps
 from django import forms
 from django.contrib.auth import login
@@ -7,7 +8,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
-from .models import Studio, Photo, Enquiry
+from .models import Studio, Photo, Enquiry, Consultation
 
 
 class Portfolio(forms.ModelForm):
@@ -32,8 +33,13 @@ def home(request):
     studios = [
         dict(id=s.pk+10, name=s.name, area=s.area, handle=s.owner.username,
              style=s.style, bio=s.bio, budget=s.budget,
+             own=s.owner_id == request.user.pk,
+             rating=round(s.score,1) if s.score else None, reviews=s.total,
+             feedback=[dict(author=r.customer.username, comment=r.comment, stars=r.rating)
+                       for r in s.review_set.all()],
              images=[f'/photos/{pk}/' for pk in s.photo_set.values_list('pk',flat=True).order_by('pk')])
-        for s in Studio.objects.select_related('owner')
+        for s in Studio.objects.select_related('owner').prefetch_related('review_set__customer')
+        .annotate(score=Avg('review__rating'),total=Count('review'))
     ]
     return render(request, 'home.html', {'studios': studios})
 
@@ -104,6 +110,13 @@ def enquire(request,pk):
 
 @login_required
 def inbox(request):
-    items = Enquiry.objects.select_related('studio','customer').order_by('-created')
-    return render(request,'form.html',dict(title='Enquiries',received=items.filter(studio__owner=request.user),
+    items = Enquiry.objects.select_related('studio','customer').annotate(
+        replies=Count('reply')).order_by('-created')
+    calendar = Consultation.objects.filter(studio__owner=request.user)
+    return render(request,'form.html',dict(title='Enquiries',
+        designer=Studio.objects.filter(owner=request.user).exists(),
+        pending=calendar.filter(status='requested').count(),
+        completed=calendar.filter(status='completed').count(),
+        confirmed=calendar.filter(status='confirmed').order_by('start'),
+        received=items.filter(studio__owner=request.user),
                                           sent=items.filter(customer=request.user)))

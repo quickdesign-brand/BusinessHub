@@ -5,7 +5,10 @@ const seed=['Terra Studio','Forma Interiors','House of Oak','Niva Spaces','Ateli
 const real=JSON.parse(document.getElementById('studios').textContent)
 let saved=JSON.parse(localStorage.saved||'[]'),selected=[],tab=0,index=0,styleFilter='',rating=0,term=''
 const all=()=>[...real,...seed],get=id=>all().find(x=>x.id===id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-function distance(d){let [x,y]=places[loc.value],[a,b]=places[d.area];return Math.hypot((x-a)*111,(y-b)*106)}
+let gps=null
+function distance(d){let [x,y]=gps||places[loc.value]||places[names[0]],[a,b]=places[d.area];const rad=Math.PI/180
+ const h=Math.sin((x-a)*rad/2)**2+Math.cos(x*rad)*Math.cos(a*rad)*Math.sin((y-b)*rad/2)**2
+ return 12742*Math.asin(Math.min(1,Math.sqrt(h)))}
 const tabs=['designers','ideas','saved']
 const stylesList=['',...new Set(seed.map(d=>d.style))]
 function slide(step){
@@ -22,7 +25,7 @@ function card(d,src,j){
  return `<article>
  <div class="photo">
  <button class="open" onclick="profile(${d.id},${j})"><img src="${src}" alt="${esc(d.name)} portfolio, photo ${j+1}"></button>
- <span class="badge">${d.rating?'Sample · ':''}${distance(d)<.1?'Same locality':distance(d).toFixed(1)+' km'}</span>
+ <span class="badge">${d.id<10?'Sample · ':''}${distance(d)<.1?'Same locality':distance(d).toFixed(1)+' km'}</span>
  <button class="heart" aria-label="Save ${esc(d.name)}" aria-pressed="${liked}" onclick="save(${d.id})">
  <svg width="23" height="22" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.7" fill="${liked?'currentColor':'none'}" d="M12 21L3 12C-3 3 8 0 12 7C16 0 27 3 21 12Z"/></svg></button></div>
  <div class="line info"><button onclick="profile(${d.id},${j})">${esc(d.name)}</button>${stars(d)}</div>
@@ -69,7 +72,7 @@ function show(title,body){
 }
 function comparison(){
  if(selected.length<2)return show('Select another studio','<p>Tick Compare on two to four studios to see them side by side.</p>')
- const rows=[['Studio',d=>esc(d.name)],['Location',d=>esc(d.area)],['Distance',d=>distance(d).toFixed(1)+' km'],['Style',d=>esc(d.style)],['From',d=>'₹'+esc(d.budget)+' lakh'],['Rating',d=>d.rating?'Sample · '+stars(d):'No reviews'],['Work',d=>'<button class="secondary" onclick="profile('+d.id+')">Portfolio ↗</button>']]
+ const rows=[['Studio',d=>esc(d.name)],['Location',d=>esc(d.area)],['Distance',d=>distance(d).toFixed(1)+' km'],['Style',d=>esc(d.style)],['From',d=>'₹'+esc(d.budget)+' lakh'],['Rating',d=>d.id<10?'Sample · '+stars(d):'No reviews'],['Work',d=>'<button class="secondary" onclick="profile('+d.id+')">Portfolio ↗</button>']]
  show('Compare studios','<div style="overflow:auto"><table>'+rows.map(([name,value])=>'<tr><th>'+name+'</th>'+selected.map(id=>'<td>'+value(get(id))+'</td>').join('')+'</tr>').join('')+'</table></div>')
 }
 function filters(){
@@ -86,11 +89,13 @@ function profile(id,j=0){
  ${j+1} / ${d.images.length}
  <button class="secondary" aria-label="Next photo" onclick="profile(${id},${(j+1)%d.images.length})">→</button></div>
  <p>${esc(d.bio||d.rooms+' interiors')} · From ₹${esc(d.budget)} lakh</p>
- <div class="line"><button class="primary" onclick="enquire(${id})">${d.rating?'Draft enquiry':'Contact studio ↗'}</button>
+ <div class="line"><button class="primary" onclick="enquire(${id})">${d.own?'Edit portfolio':d.id<10?'Draft enquiry':'Contact studio ↗'}</button>
  <button onclick="save(${id});profile(${id},${j})">${saved.includes(id)?'Unsave':'Save studio'}</button>
- ${d.rating?'':'<a href="/#studio-'+id+'">Profile link ↗</a>'}</div>`)
+ ${d.id<10?'':'<a href="/#studio-'+id+'">Profile link ↗</a>'}</div>
+ ${(d.feedback||[]).map(r=>'<div class="bubble"><b>'+esc(r.author)+' · ★ '+r.stars+'/5</b><p>'+esc(r.comment)+'</p></div>').join('')}`)
 }
 function enquire(id){
+ if(get(id).own){location.href='/studio/';return}
  if(id>10){location.href='/contact/'+(id-10)+'/';return}
  show('Draft enquiry','<form id="draft"><p>This sample studio cannot receive messages. Your draft stays on this device.</p><label>Project details<textarea required id="msg" placeholder="Rooms, budget and timeline"></textarea></label><button class="primary">Save draft</button></form>')
  msg.value=localStorage['draft'+id]||''
@@ -108,6 +113,21 @@ function route(){
 }
 query.onsubmit=e=>{e.preventDefault();term=q.value.trim().toLowerCase();render();results.scrollIntoView()}
 q.oninput=()=>{term=q.value.trim().toLowerCase();render()}
-loc.onchange=radius.onchange=sortby.onchange=render
+radius.onchange=sortby.onchange=render
+loc.onchange=()=>{
+ gps=null
+ geoStatus.textContent=''
+ if(loc.value!=='GPS')return render()
+ const fallback=()=>{loc.selectedIndex=0;geoStatus.textContent='Location unavailable. Choose a locality.';render()}
+ if(!navigator.geolocation)return fallback()
+ geoStatus.textContent='Locating you…'
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+  if(loc.value!=='GPS')return
+  gps=[coords.latitude,coords.longitude]
+  geoStatus.textContent='Using your location · Distances to locality centres'
+  render()
+ },()=>{if(loc.value==='GPS')fallback()},{timeout:10000})
+}
+loc.add(new Option('Use my location','GPS'))
 window.addEventListener('hashchange',route)
 route()

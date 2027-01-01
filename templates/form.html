@@ -23,10 +23,19 @@
 {% if title == 'Sign in' %}<p>New here? <a href="/register/">Create an account</a></p>
 {% elif title == 'Create account' %}<a href="/login/">Already registered? Sign in</a>{% endif %}
 {% else %}
+{% if designer %}
+<section class="box">
+<div class="label">STUDIO OVERVIEW</div>
+<p>{{ pending }} requested · {{ confirmed|length }} confirmed · {{ completed }} completed</p>
+{% for slot in confirmed %}
+<p><a href="/inbox/{{ slot.enquiry_id }}/">{{ slot.start|date:"j M, g:i A" }} IST · {{ slot.customer.username }} ↗</a></p>
+{% endfor %}
+</section>
+{% endif %}
 <h3>Received · {{ received|length }}</h3>
-{% for item in received %}<article><b>{{ item.customer.username }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p><a href="mailto:{{ item.email|urlencode }}">Reply to {{ item.email }}</a></article>{% empty %}<p>Customer requests will appear here.</p>{% endfor %}
+{% for item in received %}<article><a href="/inbox/{{ item.pk }}/">Open conversation · {{ item.replies }} replies ↗</a><br><b>{{ item.customer.username }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p><a href="mailto:{{ item.email|urlencode }}">Reply to {{ item.email }}</a></article>{% empty %}<p>Customer requests will appear here.</p>{% endfor %}
 <h3>Sent · {{ sent|length }}</h3>
-{% for item in sent %}<article><b>{{ item.studio.name }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p></article>{% empty %}<p>Contact a designer to start a conversation.</p>{% endfor %}
+{% for item in sent %}<article><a href="/inbox/{{ item.pk }}/">Open conversation · {{ item.replies }} replies ↗</a><br><b>{{ item.studio.name }}</b> · {{ item.created }}<p>{{ item.message|linebreaksbr }}</p></article>{% empty %}<p>Contact a designer to start a conversation.</p>{% endfor %}
 {% endif %}
 </section></main>
 {% endblock %}

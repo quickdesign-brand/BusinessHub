@@ -17,3 +17,11 @@ Open http://127.0.0.1:8000/ and create an account. Use Designer studio to publis
 Profiles and compressed photos are public on this server. Private enquiries are stored in db.sqlite3 alongside accounts and photos. Back it up separately. Never commit the database. Saved studios remain browser-local. Search estimates distances between Hyderabad locality centres.
 
 Local development defaults to DEBUG. Before hosting, set BUSINESSHUB_SECRET to a private random key and BUSINESSHUB_HOSTS to comma-separated allowed hosts, serve collected static assets, use HTTPS and a production WSGI or ASGI server. Run manage.py check --deploy. Add request limits, abuse controls, account recovery, moderation, managed media storage and tested backup recovery before a public pilot. No cloud deployment is configured here.
+
+## Phase 3
+
+Use the location menu for optional browser GPS on localhost or HTTPS. Coordinates stay in the browser. Distances use studio locality centres.
+
+Open Enquiries to reply privately or request a 30-minute consultation in IST within 90 days. Refresh to see new replies. Designers confirm or decline from the thread. Either party can cancel. Confirmed slots are unique per studio and per customer. After the appointment ends the designer can mark it complete. Customers can publish or update one review per studio after that step. Reviews describe consultations and do not verify installation work.
+
+Existing installations should run manage.py migrate and restart the web process.

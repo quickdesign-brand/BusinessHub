@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="wrap thread">
+<a class="secondary" href="/inbox/">← All enquiries</a>
+<h2>{{ item.studio.name }}</h2>
+<p>Private conversation with {% if owner %}{{ item.customer.username }}{% else %}@{{ item.studio.owner.username }}{% endif %}</p>
+{% for message in messages %}<p role="status" class="secondary">{{ message }}</p>{% endfor %}
+<div class="columns">
+<section class="box">
+<h3>Project brief</h3>
+<p>{{ item.message|linebreaksbr }}</p>
+<small>{{ item.created }} IST · {{ item.email }}</small>
+{% for reply in replies %}
+<div class="bubble {% if reply.author == user %}mine{% endif %}">
+<b>{{ reply.author.username }}</b> · <small>{{ reply.created }} IST</small>
+<div>{{ reply.body|linebreaksbr }}</div></div>
+{% endfor %}
+<form method="post">{% csrf_token %}
+<label class="field">Message<textarea name="body" required maxlength="2000" placeholder="Ask about materials, budget or timing"></textarea></label>
+<button class="primary" name="action" value="reply">Send reply</button></form>
+</section>
+<div>
+<section class="box"><h3>Consultations</h3><p>30 minutes · India Standard Time</p>
+{% for booking in bookings %}
+<p>{{ booking.start|date:"D, j M Y · g:i A" }} <b>{{ booking.status|capfirst }}</b></p>
+{% empty %}<p>No requests yet.</p>{% endfor %}
+{% if current %}
+<form method="post" class="line">{% csrf_token %}
+<input type="hidden" name="booking" value="{{ current.pk }}">
+{% if owner and current.status == 'requested' %}
+{% if current.start > now %}<button class="primary" name="action" value="confirmed">Confirm</button>{% endif %}
+<button class="secondary" name="action" value="declined">Decline</button>
+{% elif owner and current.start <= finish_cutoff %}
+<button class="primary" name="action" value="completed">Mark completed</button>
+{% endif %}
+<button name="action" value="cancelled">Cancel</button></form>
+{% elif not owner %}
+<form method="post">{% csrf_token %}<div class="field">{{ slot.as_p }}</div>
+<button class="primary" name="action" value="request">Request consultation</button></form>
+{% endif %}</section>
+{% if reviewable %}
+<section class="box"><h3>Rate your consultation</h3>
+<p>Your username, rating and feedback will appear on the studio profile.</p>
+<form method="post">{% csrf_token %}<div class="field">{{ feedback.as_p }}</div>
+<button class="primary" name="action" value="review">Publish review</button></form></section>
+{% endif %}</div></div></main>
+{% endblock %}
